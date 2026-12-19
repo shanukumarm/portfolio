@@ -36,6 +36,9 @@ The application is structured as a single-page reactive web application with smo
 ```
 portfolio/
 ├── public/                     # Static assets served directly
+├── posts/                      # Technical article source (not currently rendered by the app)
+│   └── kubernetes/
+│       └── k8s-vs-istio.md      # Architecture article and its editorial review
 ├── src/
 │   ├── app/
 │   │   ├── App.tsx             # Main application container & page layout
@@ -92,3 +95,5 @@ npm run build
 # 4. Preview the production build locally
 npm run preview
 ```
+
+The `posts/` directory holds Markdown source and the article's MIT license and review record. The current portfolio app does not render these articles; adding a blog or changing the GitHub Pages deployment is outside the repository consolidation.
