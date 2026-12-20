@@ -9,4 +9,4 @@ Markdown technical articles for Kubernetes practitioners, focused on architectur
 ## Records
 
 - [License](LICENSE)
-- [Content review](CODEBASE_REVIEW_2026-12-06.md)
+- [Original source-main article version](source-main-snapshots/dbd1612a2e26a77f65a20164ce5d244e63193b61/kubernetes/k8s-vs-istio.md) — exact `posts/main` version from commit `dbd1612a2e26a77f65a20164ce5d244e63193b61`, preserved alongside the revised portfolio copy.
