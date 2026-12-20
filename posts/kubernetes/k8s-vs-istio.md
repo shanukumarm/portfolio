@@ -1,6 +1,6 @@
 # Do You Need Istio in Your Kubernetes Cluster?
 
-**Reviewed:** 6 December 2026
+**Reviewed:** 21 December 2026
 
 Kubernetes and Istio solve different problems. Kubernetes runs workloads and provides service discovery and basic networking APIs. Istio adds an optional service mesh data plane and policy layer for service-to-service traffic. A mesh is useful when its security, traffic-control, or telemetry features meet a concrete need that your existing gateway, CNI, or application does not already cover.
 
@@ -124,7 +124,7 @@ Do not size a cluster from a generic “MB per proxy” figure. Resource use dep
 
 ## Alternatives
 
-- **Gateway API controller:** A good fit for north-south HTTP routing when its supported features meet the use case. It is not itself a running proxy or controller.
+- **Gateway API:** The API defines routing resources; a separate controller implements them and may manage the traffic-handling infrastructure. It is a good fit for north-south HTTP routing when the installed controller supports the features you need.
 - **CNI network policy:** Good for L3/L4 segmentation when the installed CNI enforces the Kubernetes NetworkPolicy API. It does not replace HTTP-aware authorization.
 - **Application libraries:** Provide explicit control over application retries, timeouts, tracing, and business authorization, while requiring implementation across services.
 - **Other service meshes:** Linkerd, Consul, Kuma, and Cilium's service-mesh capabilities have different architecture and feature trade-offs. Compare current mode support, operational model, compatibility, and measured resource use rather than relying on fixed “lighter” or “faster” claims.
@@ -145,3 +145,4 @@ Kubernetes provides the workload and networking foundation. Istio adds a configu
 - [Istio tracing FAQ](https://istio.io/latest/about/faq/distributed-tracing/)
 - [Gateway API HTTP routing guide](https://gateway-api.sigs.k8s.io/guides/user-guides/http-routing/)
 - [Gateway API HTTPRoute reference](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/)
+- [Gateway API FAQ](https://gateway-api.sigs.k8s.io/docs/faq/)

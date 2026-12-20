@@ -111,3 +111,8 @@ Reworked `kubernetes/k8s-vs-istio.md` into a current decision guide and linked s
 - Adds a practical adoption path and links to the current Istio and Gateway API references for the central claims.
 
 The current official documentation was checked on the review date. `git diff --check` passed. No build or tests apply to this content-only repository; the Markdown links were not programmatically fetched or checked, and no external link checker was run.
+
+## Follow-up review — 2026-12-21
+
+- Updated the article's review date after checking current Istio and Gateway API documentation.
+- Clarified that Gateway API defines resources while a separate controller implements them and manages the traffic-handling infrastructure; added the Gateway API FAQ reference.

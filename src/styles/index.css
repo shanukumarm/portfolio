@@ -1,2 +1,11 @@
 @import "./tailwind.css";
 @import "./theme.css";
+dialog.portfolio-dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+  backdrop-filter: blur(4px);
+}
+
+dialog.portfolio-image-dialog::backdrop {
+  background: rgb(0 0 0 / 0.96);
+  backdrop-filter: blur(6px);
+}

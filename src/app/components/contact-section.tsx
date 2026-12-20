@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mail, MapPin, Send, Copy, Check } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -6,11 +6,29 @@ import { LinkedinIcon, GithubIcon } from "./ui/icons";
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+  const copyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("shanukumarm@gmail.com");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  useEffect(() => () => {
+    if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+      await navigator.clipboard.writeText("shanukumarm@gmail.com");
+      setCopied(true);
+      setCopyStatus("Email address copied.");
+    } catch {
+      setCopied(false);
+      setCopyStatus("Copy failed. Use the email address shown.");
+    }
+
+    if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+    copyResetTimer.current = setTimeout(() => {
+      setCopied(false);
+      setCopyStatus("");
+    }, 2500);
   };
 
   const socialItems = [
@@ -72,13 +90,16 @@ export function ContactSection() {
                     </div>
                   </a>
                   <button
+                    type="button"
                     onClick={handleCopyEmail}
                     className="p-2.5 hover:bg-white rounded-xl text-gray-500 hover:text-blue-600 transition-all border border-transparent hover:border-gray-200"
-                    title="Copy Email"
+                    aria-label={copied ? "Email address copied" : "Copy email address"}
+                    title={copied ? "Email address copied" : "Copy email address"}
                   >
                     {copied ? <Check className="w-5 h-5 text-emerald-600" /> : <Copy className="w-5 h-5" />}
                   </button>
                 </div>
+                <span className="sr-only" role="status" aria-live="polite">{copyStatus}</span>
 
                 {/* Social Items & Location */}
                 {socialItems.map(({ label, value, href, icon: Icon, iconBg }, idx) => {

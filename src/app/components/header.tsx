@@ -14,6 +14,15 @@ export function Header() {
   }, []);
 
   useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
     const sectionIds = ["about", "skills", "experience", "projects", "contact"];
     const observers: IntersectionObserver[] = [];
 
@@ -58,7 +67,7 @@ export function Header() {
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-white/95 backdrop-blur-md shadow-md py-4" : "bg-transparent py-6"}`}>
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Logo */}
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-2 group">
+        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-2 group" aria-label="Back to top">
           <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-700 transition-colors">
             <Cloud className="h-6 w-6 text-white" />
           </div>
@@ -69,11 +78,13 @@ export function Header() {
         </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-8">
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-8">
           {navItems.map(({ id, label }) => (
             <button
               key={id}
+              type="button"
               onClick={() => scrollToSection(id)}
+              aria-current={activeSection === id ? "location" : undefined}
               className={`font-medium transition-colors relative py-1 ${
                 activeSection === id
                   ? "text-blue-600 font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-blue-600 after:rounded-full"
@@ -95,18 +106,26 @@ export function Header() {
         </div>
 
         {/* Mobile Menu Toggle */}
-        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="md:hidden p-2 text-gray-700 hover:text-blue-600">
+        <button
+          type="button"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="md:hidden p-2 text-gray-700 hover:text-blue-600"
+          aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-navigation"
+        >
           {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
       {/* Mobile Navigation Dropdown */}
-      {isMobileMenuOpen && (
-        <nav className="md:hidden px-6 pt-4 pb-6 space-y-3 bg-white border-b border-gray-100 shadow-lg">
+      <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!isMobileMenuOpen} className="md:hidden px-6 pt-4 pb-6 space-y-3 bg-white border-b border-gray-100 shadow-lg">
           {navItems.map(({ id, label }) => (
             <button
               key={id}
+              type="button"
               onClick={() => scrollToSection(id)}
+              aria-current={activeSection === id ? "location" : undefined}
               className={`block w-full text-left px-4 py-3 rounded-lg font-medium transition-colors ${
                 activeSection === id ? "text-blue-600 bg-blue-50 font-semibold" : "text-gray-700 hover:text-blue-600 hover:bg-gray-50"
               }`}
@@ -121,8 +140,7 @@ export function Header() {
               </a>
             ))}
           </div>
-        </nav>
-      )}
+      </nav>
     </header>
   );
 }

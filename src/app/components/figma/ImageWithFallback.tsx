@@ -6,27 +6,25 @@ const ERROR_IMG_SRC =
 export function ImageWithFallback(props: React.ImgHTMLAttributes<HTMLImageElement>) {
   const [didError, setDidError] = useState(false)
 
-  const handleError = () => {
-    setDidError(true)
-  }
+  const { src, alt, style, className, onError, ...rest } = props
 
-  const { src, alt, style, className, ...rest } = props
+  const handleError = (event: React.SyntheticEvent<HTMLImageElement, Event>) => {
+    setDidError(true)
+    onError?.(event)
+  }
 
   if (didError) {
     return (
-      <div
+      <span
         className={`inline-block bg-gray-100 text-center align-middle ${className ?? ''}`}
         style={style}
+        role="img"
+        aria-label={alt ? `${alt} unavailable` : "Image unavailable"}
       >
-        <div className="flex items-center justify-center w-full h-full">
-          <img 
-            src={ERROR_IMG_SRC} 
-            alt="Error loading image" 
-            data-original-url={src ?? undefined}
-            className="max-w-full max-h-full"
-          />
-        </div>
-      </div>
+        <span className="flex items-center justify-center w-full h-full">
+          <img src={ERROR_IMG_SRC} alt="" className="max-w-full max-h-full" />
+        </span>
+      </span>
     )
   }
 

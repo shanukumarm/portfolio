@@ -2,7 +2,7 @@ import { Download, ChevronDown, CheckCircle2, Building2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
-import imgProfile from "../../assets/images/profile.png";
+import imgProfile from "../../assets/images/optimized/profile.webp";
 import resumePdf from "../../assets/resume/shanu_resume.pdf";
 
 export function HeroSection() {
@@ -117,6 +117,9 @@ export function HeroSection() {
                 <ImageWithFallback
                   src={imgProfile}
                   alt="Shanu Kumar - Platform Engineering Lead"
+                  width={768}
+                  height={768}
+                  decoding="async"
                   className="w-80 h-80 md:w-96 md:h-96 object-cover rounded-full shadow-inner"
                 />
 
@@ -142,12 +145,14 @@ export function HeroSection() {
       </div>
 
       {/* Scroll Down Indicator */}
-      <div
+      <button
+        type="button"
+        aria-label="Scroll to experience"
         className="absolute bottom-4 left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer"
         onClick={scrollToExperience}
       >
-        <ChevronDown className="h-6 w-6 text-gray-400 hover:text-blue-600 transition-colors" />
-      </div>
+        <ChevronDown aria-hidden="true" className="h-6 w-6 text-gray-400 hover:text-blue-600 transition-colors" />
+      </button>
     </section>
   );
 }

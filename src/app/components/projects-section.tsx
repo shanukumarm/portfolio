@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -15,10 +15,14 @@ import {
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 
 // Import generated high-resolution technical architecture diagram assets
-import imgPlatform from "../../assets/images/enterprise_developer_platform_diagram.png";
-import imgAgent from "../../assets/images/autonomous_sre_alert_remediation_agent_diagram.png";
-import imgObservability from "../../assets/images/platform_observability_slo_engine_diagram.png";
-import imgRag from "../../assets/images/rag_knowledge_assistant_diagram.png";
+import imgPlatform from "../../assets/images/enterprise_developer_platform_diagram.jpg";
+import imgAgent from "../../assets/images/autonomous_sre_alert_remediation_agent_diagram.jpg";
+import imgObservability from "../../assets/images/platform_observability_slo_engine_diagram.jpg";
+import imgRag from "../../assets/images/rag_knowledge_assistant_diagram.jpg";
+import imgPlatformThumbnail from "../../assets/images/optimized/enterprise-developer-platform.webp";
+import imgAgentThumbnail from "../../assets/images/optimized/autonomous-sre-alert-remediation.webp";
+import imgObservabilityThumbnail from "../../assets/images/optimized/platform-observability-slo.webp";
+import imgRagThumbnail from "../../assets/images/optimized/rag-knowledge-assistant.webp";
 
 export function ProjectsSection() {
   const projects = [
@@ -30,6 +34,7 @@ export function ProjectsSection() {
       description:
         "Production-grade OpenTofu & GitOps PaaS on Amazon EKS v1.35. Built with a 2-layer management paradigm separating core infrastructure modules from ArgoCD workflows, Crossplane XRD compositions, vCluster tenant isolation, Keycloak and AI workload rightsizing.",
       image: imgPlatform,
+      thumbnail: imgPlatformThumbnail,
       tags: [
         "OpenTofu",
         "EKS v1.35",
@@ -62,6 +67,7 @@ export function ProjectsSection() {
       description:
         "Multi-agent system for autonomous incident investigation and remediation. Ingests alerts via SQS and coordinates 5 specialized agents (triage, codebase explorer, log analyst, root-cause generator, PR author) backed by AWS Bedrock Claude with human approval gates.",
       image: imgAgent,
+      thumbnail: imgAgentThumbnail,
       tags: [
         "AWS Bedrock",
         "Step Functions",
@@ -92,6 +98,7 @@ export function ProjectsSection() {
       description:
         "Enterprise observability platform deployed on Kubernetes covering four golden signals. Features Prometheus metric scraping, Loki log aggregation, Grafana SLO/error-budget panels, and P1–P4 severity escalation rules across 38 metrics.",
       image: imgObservability,
+      thumbnail: imgObservabilityThumbnail,
       tags: [
         "Prometheus",
         "Grafana",
@@ -122,6 +129,7 @@ export function ProjectsSection() {
       description:
         "RAG knowledge assistant deployed on Kubernetes that answers natural-language questions on runbooks, SLOs, and incident playbooks. Powered by AWS Bedrock Knowledge Base, OpenSearch Serverless, and FastAPI with JWT security.",
       image: imgRag,
+      thumbnail: imgRagThumbnail,
       tags: [
         "AWS Bedrock",
         "RAG Architecture",
@@ -147,14 +155,22 @@ export function ProjectsSection() {
 
   const [selectedProject, setSelectedProject] = useState<typeof projects[0] | null>(null);
   const [enlargedImage, setEnlargedImage] = useState<{ src: string; title: string } | null>(null);
+  const projectDialogRef = useRef<HTMLDialogElement>(null);
+  const imageDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setEnlargedImage(null);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+    const dialog = projectDialogRef.current;
+    if (!dialog) return;
+    if (selectedProject && !dialog.open) dialog.showModal();
+    if (!selectedProject && dialog.open) dialog.close();
+  }, [selectedProject]);
+
+  useEffect(() => {
+    const dialog = imageDialogRef.current;
+    if (!dialog) return;
+    if (enlargedImage && !dialog.open) dialog.showModal();
+    if (!enlargedImage && dialog.open) dialog.close();
+  }, [enlargedImage]);
 
   return (
     <section id="projects" className="py-24 px-6 bg-white">
@@ -172,26 +188,27 @@ export function ProjectsSection() {
             const CategoryIcon = project.categoryIcon;
             return (
               <Card key={index} className="overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 bg-white flex flex-col group">
-                <div
-                  className="relative h-56 overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 cursor-pointer"
+                <button
+                  type="button"
+                  className="relative h-56 w-full overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-0 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-inset"
                   onClick={() => setEnlargedImage({ src: project.image, title: project.title })}
-                  title="Click to view full architecture diagram"
+                  aria-label={`View full architecture diagram for ${project.title}`}
                 >
-                  <ImageWithFallback src={project.image} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                  <ImageWithFallback src={project.thumbnail} alt={project.title} width={480} height={480} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></span>
 
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-medium text-sm">
+                  <span aria-hidden="true" className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-medium text-sm">
                     <ZoomIn className="w-5 h-5" />
                     <span>Expand Architecture Diagram</span>
-                  </div>
+                  </span>
 
-                  <div className="absolute top-4 left-4 z-10">
+                  <span className="absolute top-4 left-4 z-10">
                     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border shadow-sm backdrop-blur-md ${project.badgeColor}`}>
                       <CategoryIcon className="w-3.5 h-3.5" />
                       {project.category}
                     </span>
-                  </div>
-                </div>
+                  </span>
+                </button>
 
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
@@ -219,24 +236,41 @@ export function ProjectsSection() {
         </div>
       </div>
 
-      {/* Modal Popup for Project Specs */}
-      {selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200" onClick={() => setSelectedProject(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="relative h-60 overflow-hidden rounded-t-2xl bg-gray-900 cursor-pointer group" onClick={() => setEnlargedImage({ src: selectedProject.image, title: selectedProject.title })}>
-              <ImageWithFallback src={selectedProject.image} alt={selectedProject.title} className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-medium text-sm">
-                <ZoomIn className="w-5 h-5" />
-                <span>Click for Fullscreen High-Res Diagram</span>
-              </div>
-              <button onClick={(e) => { e.stopPropagation(); setSelectedProject(null); }} className="absolute top-4 right-4 z-10 w-9 h-9 bg-white/90 hover:bg-white rounded-full flex items-center justify-center transition-colors shadow-md">
-                <X className="h-5 w-5 text-gray-700" />
+      <dialog
+        ref={projectDialogRef}
+        aria-labelledby="project-dialog-title"
+        className="portfolio-dialog max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl bg-white p-0 shadow-2xl"
+        onCancel={(event) => { event.preventDefault(); setSelectedProject(null); }}
+        onClick={(event) => { if (event.target === event.currentTarget) setSelectedProject(null); }}
+      >
+        {selectedProject && (
+          <>
+            <div className="relative h-60 overflow-hidden rounded-t-2xl bg-gray-900 group">
+              <button
+                type="button"
+                className="absolute inset-0 h-full w-full p-0 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                onClick={() => setEnlargedImage({ src: selectedProject.image, title: selectedProject.title })}
+                aria-label={`Open full-screen architecture diagram for ${selectedProject.title}`}
+              >
+                <ImageWithFallback src={selectedProject.thumbnail} alt="" width={480} height={480} loading="lazy" decoding="async" className="h-full w-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300" />
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                <span aria-hidden="true" className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-medium text-sm">
+                  <ZoomIn className="w-5 h-5" aria-hidden="true" />
+                  <span>Open Full-screen Diagram</span>
+                </span>
               </button>
-              <div className="absolute bottom-4 left-6 right-6 z-10">
-                <h3 className="text-2xl font-bold text-white mb-1">{selectedProject.title}</h3>
-                <p className="text-xs text-gray-300">Technical Architecture & Implementation Specification</p>
+              <div className="pointer-events-none absolute bottom-4 left-6 right-16 z-10">
+                <h3 id="project-dialog-title" className="text-2xl font-bold text-white mb-1">{selectedProject.title}</h3>
+                <p className="text-xs text-gray-300">Technical Architecture &amp; Implementation Specification</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close project specifications"
+                className="absolute top-4 right-4 z-10 w-9 h-9 bg-white/90 hover:bg-white rounded-full flex items-center justify-center transition-colors shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
+              >
+                <X className="h-5 w-5 text-gray-700" aria-hidden="true" />
+              </button>
             </div>
 
             <div className="p-6 md:p-8">
@@ -258,7 +292,7 @@ export function ProjectsSection() {
                 <ul className="space-y-3">
                   {selectedProject.details.highlights.map((point, i) => (
                     <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
-                      <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{point}</span>
                     </li>
                   ))}
@@ -271,27 +305,39 @@ export function ProjectsSection() {
                 </Button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </dialog>
 
-      {/* FULLSCREEN IMAGE LIGHTBOX POP-OUT MODAL */}
-      {enlargedImage && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/95 backdrop-blur-md animate-in fade-in duration-200 cursor-zoom-out" onClick={() => setEnlargedImage(null)}>
-          <button onClick={() => setEnlargedImage(null)} className="fixed top-6 right-6 w-11 h-11 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-all z-10 border border-white/20 shadow-lg">
-            <X className="h-6 w-6" />
-          </button>
-          <div className="relative max-w-6xl max-h-[90vh] w-full flex flex-col items-center justify-center" onClick={(e) => e.stopPropagation()}>
-            <div className="overflow-hidden rounded-2xl shadow-2xl border border-white/20 bg-gray-950 p-2 max-h-[80vh]">
-              <ImageWithFallback src={enlargedImage.src} alt={enlargedImage.title} className="w-full h-full object-contain max-h-[78vh] rounded-xl" />
-            </div>
-            <div className="mt-4 text-center">
-              <h3 className="text-xl font-bold text-white mb-1">{enlargedImage.title}</h3>
-              <p className="text-xs text-gray-400">Fullscreen Architecture Diagram • Click anywhere or press Esc to close</p>
+      <dialog
+        ref={imageDialogRef}
+        aria-labelledby="image-dialog-title"
+        className="portfolio-dialog portfolio-image-dialog max-h-none max-w-none w-full h-full overflow-hidden border-0 bg-transparent p-0"
+        onCancel={(event) => { event.preventDefault(); setEnlargedImage(null); }}
+        onClick={(event) => { if (event.target === event.currentTarget) setEnlargedImage(null); }}
+      >
+        {enlargedImage && (
+          <div className="relative flex h-full w-full flex-col items-center justify-center p-4">
+            <button
+              type="button"
+              onClick={() => setEnlargedImage(null)}
+              aria-label="Close full-screen diagram"
+              className="absolute right-6 top-6 z-10 w-11 h-11 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-all border border-white/20 shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
+            >
+              <X className="h-6 w-6" aria-hidden="true" />
+            </button>
+            <div className="relative flex max-h-[90vh] max-w-6xl flex-col items-center justify-center">
+              <div className="overflow-hidden rounded-2xl shadow-2xl border border-white/20 bg-gray-950 p-2 max-h-[80vh]">
+                <ImageWithFallback src={enlargedImage.src} alt={enlargedImage.title} width={1024} height={1024} decoding="async" className="w-full h-full object-contain max-h-[78vh] rounded-xl" />
+              </div>
+              <div className="mt-4 text-center">
+                <h3 id="image-dialog-title" className="text-xl font-bold text-white mb-1">{enlargedImage.title}</h3>
+                <p className="text-xs text-gray-400">Full-screen architecture diagram. Press Escape to close.</p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </section>
   );
 }

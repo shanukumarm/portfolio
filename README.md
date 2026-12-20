@@ -23,7 +23,7 @@ The application is structured as a single-page reactive web application with smo
 
 ## 🛠 Tech Stack & Tools
 
-- **Framework**: React 18 (TypeScript)
+- **Framework**: React 19 (TypeScript)
 - **Build Tool**: Vite
 - **Styling**: Tailwind CSS + PostCSS
 - **Iconography**: Lucide React + Custom SVG primitives (`src/app/components/ui/icons.tsx`)
@@ -77,7 +77,7 @@ portfolio/
 ## ⚙️ Development & Build Commands
 
 ### Prerequisites
-- **Node.js** (v18.0.0 or higher)
+- **Node.js** (v26 LTS, matching the GitHub Pages workflow)
 - **npm** (v9.0.0 or higher)
 
 ### Setup & Execution
@@ -96,4 +96,6 @@ npm run build
 npm run preview
 ```
 
-The `posts/` directory holds Markdown source and the article's MIT license and review record. The current portfolio app does not render these articles; adding a blog or changing the GitHub Pages deployment is outside the repository consolidation.
+The Vite base path is `/portfolio/`, matching the current GitHub Pages project URL. Deployments at a different path or at a custom-domain root need the base path updated in `vite.config.ts`.
+
+The `posts/` directory holds Markdown source and the article's MIT license and review record. See the [posts index](posts/README.md). The current portfolio app does not render these articles; adding a blog or changing the GitHub Pages deployment is outside the repository consolidation.
